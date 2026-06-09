@@ -3,7 +3,7 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=Asia/Shanghai \
     DISPLAY=:1 \
-    VNC_PORT=5901 \
+    VNC_PORT=5902 \
     VNC_RESOLUTION=1280x720 \
     VNC_PW=vncpassword
 
@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     locales \
     && ln -fs /usr/share/zoneinfo/$TZ /etc/localtime && dpkg-reconfigure -f noninteractive tzdata \
     && locale-gen en_US.UTF-8 \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb /usr/share/doc /usr/share/man /usr/share/info
 
 ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
@@ -23,19 +23,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gnome-session \
     gnome-shell \
     gnome-terminal \
-    nautilus \
-    gedit \
     xorg \
     dbus \
     gsettings-desktop-schemas \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
     tigervnc-standalone-server \
     tigervnc-common \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
-
-RUN useradd -m -s /bin/bash -G sudo user \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb /usr/share/doc /usr/share/man /usr/share/info /usr/share/locale/{??,??_??}/* /usr/share/gnome/help /var/log/* \
+    && useradd -m -s /bin/bash -G sudo user \
     && echo "user:user" | chpasswd \
     && echo "root:root" | chpasswd \
     && mkdir -p /home/user/.vnc \
